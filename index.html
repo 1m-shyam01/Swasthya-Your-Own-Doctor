@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Swasthya — Digital Health Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+
+</head>
+<body>
+
+<!-- ====== NAVBAR ====== -->
+<header class="navbar" id="navbar" role="banner">
+  <div class="nav-brand" onclick="showPage('home')" style="cursor:pointer" role="link" aria-label="Swasthya Home">
+    <div class="nav-brand-icon brand-icon"><i class="fas fa-heartbeat"></i></div>
+    <span>Swasthya</span>
+  </div>
+  <nav class="nav-links" role="navigation" aria-label="Main navigation">
+    <a class="nav-link active" onclick="showPage('home')" data-page="home" role="menuitem">Home</a>
+    <a class="nav-link" onclick="showPage('doctors')" data-page="doctors" role="menuitem">Doctors</a>
+    <a class="nav-link" onclick="showPage('chatbot')" data-page="chatbot" role="menuitem">Health Bot</a>
+    <a class="nav-link" onclick="showPage('emergency')" data-page="emergency" role="menuitem">Emergency</a>
+    <a class="nav-link" onclick="showPage('records')" data-page="records" role="menuitem">Records</a>
+    <a class="nav-link" onclick="showPage('patient-dash')" data-page="patient-dash" role="menuitem">Patient Panel</a>
+    <a class="nav-link" onclick="showPage('doctor-dash')" data-page="doctor-dash" role="menuitem">Doctor Panel</a>
+    <a class="nav-link" onclick="showPage('about')" data-page="about" role="menuitem">About</a>
+    <a class="nav-link" onclick="showPage('facilities')" data-page="facilities" role="menuitem">Facilities</a>
+    <a class="nav-link" onclick="showPage('contact')" data-page="contact" role="menuitem">Contact</a>
+  </nav>
+  <div class="nav-actions">
+    <button class="lang-btn" onclick="toggleLang()" id="langBtn" aria-label="Toggle language">हि</button>
+    <button class="nav-icon-btn" onclick="toggleTheme()" id="themeBtn" aria-label="Toggle theme" title="Toggle Dark/Light Mode"><i class="fas fa-moon"></i></button>
+    <button class="nav-icon-btn" onclick="toggleHighContrast()" aria-label="Toggle high contrast" title="High Contrast Mode"><i class="fas fa-adjust"></i></button>
+    <button class="nav-icon-btn" onclick="showPage('notifications')" aria-label="Notifications" id="notifBtn" title="Notifications">
+      <i class="fas fa-bell"></i>
+      <span class="notif-badge" id="notifBadge">3</span>
+    </button>
+    <div class="avatar-btn" id="navAvatar" onclick="handleAvatarClick()" role="button" aria-label="Profile / Login" title="Profile">?</div>
+    <div class="hamburger" id="hamburger" onclick="toggleMobileMenu()" aria-label="Menu" role="button">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+</header>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu" role="navigation">
+  <a class="nav-link" onclick="showPage('home');closeMobileMenu()">🏠 Home</a>
+  <a class="nav-link" onclick="showPage('doctors');closeMobileMenu()">👨‍⚕️ Doctors</a>
+  <a class="nav-link" onclick="showPage('chatbot');closeMobileMenu()">🤖 Health Bot</a>
+  <a class="nav-link" onclick="showPage('emergency');closeMobileMenu()">🚑 Emergency</a>
+  <a class="nav-link" onclick="showPage('records');closeMobileMenu()">📁 Records</a>
+  <a class="nav-link" onclick="showPage('patient-dash');closeMobileMenu()">👤 Patient Panel</a>
+  <a class="nav-link" onclick="showPage('doctor-dash');closeMobileMenu()">🩺 Doctor Panel</a>
+  <a class="nav-link" onclick="showPage('about');closeMobileMenu()">ℹ️ About</a>
+  <a class="nav-link" onclick="showPage('facilities');closeMobileMenu()">🏥 Facilities</a>
+  <a class="nav-link" onclick="showPage('contact');closeMobileMenu()">📞 Contact</a>
+  <div style="display:flex;gap:10px;padding:8px 14px;flex-wrap:wrap">
+    <button class="btn btn-outline btn-sm" onclick="openAuth()">Login / Sign Up</button>
+    <button class="btn btn-ghost btn-sm" id="mobileLogoutBtn" onclick="logout()" style="display:none">Logout</button>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+<!-- AUTH MODAL -->
+<div class="modal-overlay" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+  <div class="modal" style="max-width:500px">
+    <div class="modal-header">
+      <div class="modal-title" id="authModalTitle">Login / Register</div>
+      <button class="close-btn" onclick="closeAuth()" aria-label="Close"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <!-- Progress -->
+      <div class="progress-steps" id="authProgress">
+        <div class="step-dot active" id="sdot-1"></div>
+        <div class="step-dot" id="sdot-2"></div>
+        <div class="step-dot" id="sdot-3"></div>
+        <div class="step-dot" id="sdot-4"></div>
+        <div class="step-dot" id="sdot-5"></div>
+      </div>
+
+      <!-- Step 1: Role Selection -->
+      <div class="auth-step active" id="auth-step-1">
+        <p style="text-align:center;color:var(--text-2);margin-bottom:18px;font-size:.9rem">Choose your role to continue</p>
+        <div class="role-cards">
+          <div class="role-card" onclick="selectRole('patient')" id="role-patient">
+            <div class="role-card-icon">🧑‍⚕️</div>
+            <div class="role-card-title">Patient</div>
+            <div class="role-card-sub">Book appointments & track health</div>
+          </div>
+          <div class="role-card" onclick="selectRole('doctor')" id="role-doctor">
+            <div class="role-card-icon">👨‍💼</div>
+            <div class="role-card-title">Doctor</div>
+            <div class="role-card-sub">Manage patients & consultations</div>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-full" style="margin-top:18px" onclick="authNext(1)">Continue <i class="fas fa-arrow-right"></i></button>
+      </div>
+
+      <!-- Step 2: Verification Method -->
+      <div class="auth-step" id="auth-step-2">
+        <p style="text-align:center;color:var(--text-2);margin-bottom:18px;font-size:.9rem">How would you like to verify?</p>
+        <div class="verify-methods">
+          <div class="verify-btn" onclick="selectVerify('mobile')" id="vm-mobile"><i class="fas fa-mobile-alt" style="color:var(--teal);font-size:1.3rem;display:block;margin-bottom:6px"></i>Mobile OTP</div>
+          <div class="verify-btn" onclick="selectVerify('email')" id="vm-email"><i class="fas fa-envelope" style="color:var(--blue);font-size:1.3rem;display:block;margin-bottom:6px"></i>Email OTP</div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:18px">
+          <button class="btn btn-ghost btn-sm" onclick="authBack(2)"><i class="fas fa-arrow-left"></i> Back</button>
+          <button class="btn btn-primary btn-full" onclick="authNext(2)">Continue <i class="fas fa-arrow-right"></i></button>
+        </div>
+      </div>
+
+      <!-- Step 3: Identifier Input -->
+      <div class="auth-step" id="auth-step-3">
+        <div class="form-group">
+          <label class="form-label" id="identLabel">Mobile Number</label>
+          <input class="form-input" type="text" id="identInput" placeholder="+91 98765 43210" maxlength="50">
+        </div>
+        <div style="display:flex;gap:8px;margin-top:6px">
+          <button class="btn btn-ghost btn-sm" onclick="authBack(3)"><i class="fas fa-arrow-left"></i> Back</button>
+          <button class="btn btn-primary btn-full" onclick="sendOTP()">Send OTP <i class="fas fa-paper-plane"></i></button>
+        </div>
+      </div>
+
+      <!-- Step 4: OTP Verification -->
+      <div class="auth-step" id="auth-step-4">
+        <p style="text-align:center;color:var(--text-2);font-size:.88rem;margin-bottom:16px" id="otpSentMsg">OTP sent to your mobile</p>
+        <div class="otp-inputs">
+          <input class="otp-box" type="text" maxlength="1" id="otp0" oninput="otpMove(0)" aria-label="OTP digit 1">
+          <input class="otp-box" type="text" maxlength="1" id="otp1" oninput="otpMove(1)" aria-label="OTP digit 2">
+          <input class="otp-box" type="text" maxlength="1" id="otp2" oninput="otpMove(2)" aria-label="OTP digit 3">
+          <input class="otp-box" type="text" maxlength="1" id="otp3" oninput="otpMove(3)" aria-label="OTP digit 4">
+          <input class="otp-box" type="text" maxlength="1" id="otp4" oninput="otpMove(4)" aria-label="OTP digit 5">
+          <input class="otp-box" type="text" maxlength="1" id="otp5" oninput="otpMove(5)" aria-label="OTP digit 6">
+        </div>
+        <p class="otp-timer" id="otpTimer">Resend in <strong id="timerCount">30</strong>s</p>
+        <p style="text-align:center;font-size:.78rem;color:var(--teal-mid);font-weight:600;margin-top:6px;cursor:pointer" onclick="demoFillOTP()">💡 Demo: Click to auto-fill OTP</p>
+        <div style="display:flex;gap:8px;margin-top:14px">
+          <button class="btn btn-ghost btn-sm" onclick="authBack(4)"><i class="fas fa-arrow-left"></i> Back</button>
+          <button class="btn btn-primary btn-full" onclick="verifyOTP()">Verify OTP <i class="fas fa-check"></i></button>
+        </div>
+      </div>
+
+      <!-- Step 5: Profile Completion -->
+      <div class="auth-step" id="auth-step-5">
+        <p style="text-align:center;color:var(--text-2);font-size:.88rem;margin-bottom:18px">Complete your profile to continue</p>
+        <div id="profileFields"></div>
+        <button class="btn btn-primary btn-full" onclick="completeProfile()">Create Account <i class="fas fa-check"></i></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<main class="main-content" id="mainContent">
+
+<!-- ==================== HOME PAGE ==================== -->
+<div class="page active" id="page-home">
+  <section class="hero">
+    <div class="hero-bg-decor">
+      <div class="hero-circle hero-circle-1"></div>
+      <div class="hero-circle hero-circle-2"></div>
+    </div>
+    <div class="container">
+      <div class="hero-grid">
+        <div>
+          <div class="hero-label"><i class="fas fa-plus"></i> India's Digital Health Platform</div>
+          <h1 class="hero-title heading-display">Healthcare <span class="gradient-text">Reimagined</span> for Every Indian</h1>
+          <p class="hero-desc">Book appointments, consult doctors, access your health records, and get AI-powered health guidance — all in one secure platform.</p>
+          <div class="hero-actions">
+            <button class="btn btn-primary" onclick="openAuth()"><i class="fas fa-user-plus"></i> Get Started Free</button>
+            <button class="btn btn-outline" onclick="showPage('doctors')"><i class="fas fa-stethoscope"></i> Find Doctors</button>
+          </div>
+          <div class="hero-stats">
+            <div><div class="hero-stat-val">2,400+</div><div class="hero-stat-lbl">Verified Doctors</div></div>
+            <div><div class="hero-stat-val">98K+</div><div class="hero-stat-lbl">Patients Served</div></div>
+            <div><div class="hero-stat-val">4.9★</div><div class="hero-stat-lbl">Avg. Rating</div></div>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <div class="hero-cards-float">
+            <div class="float-card">
+              <div class="float-icon" style="background:var(--teal-pale)">👨‍⚕️</div>
+              <div><div class="float-title">Dr. Priya Sharma</div><div class="float-sub">Cardiologist • <span class="badge badge-online"><span class="dot dot-online"></span>Online</span></div></div>
+            </div>
+            <div class="float-card">
+              <div class="float-icon" style="background:#fff3e0">🤖</div>
+              <div><div class="float-title">AI Health Bot</div><div class="float-sub">Get instant symptom analysis</div></div>
+            </div>
+            <div class="float-card">
+              <div class="float-icon" style="background:var(--blue-pale)">📊</div>
+              <div><div class="float-title">Health Dashboard</div><div class="float-sub">Track vitals & appointments</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="features-strip">
+    <div class="container">
+      <div class="feature-items">
+        <div class="feature-item"><i class="fas fa-shield-alt"></i> <span>HIPAA-grade Privacy</span></div>
+        <div class="feature-item"><i class="fas fa-clock"></i> <span>24/7 Emergency Support</span></div>
+        <div class="feature-item"><i class="fas fa-video"></i> <span>Video Consultation (Coming Soon)</span></div>
+        <div class="feature-item"><i class="fas fa-file-prescription"></i> <span>Digital Prescriptions</span></div>
+        <div class="feature-item"><i class="fas fa-language"></i> <span>Hindi / English</span></div>
+        <div class="feature-item"><i class="fas fa-mobile-alt"></i> <span>Mobile-first Design</span></div>
+      </div>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <div style="text-align:center;margin-bottom:40px">
+        <div class="section-label">Why Swasthya</div>
+        <div class="section-title">Everything you need for better health</div>
+      </div>
+      <div class="grid-3">
+        <div class="card"><div class="card-body" style="text-align:center">
+          <div style="width:56px;height:56px;border-radius:16px;background:var(--teal-pale);color:var(--teal);display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin:0 auto 14px"><i class="fas fa-user-md"></i></div>
+          <div style="font-family:var(--font-d);font-weight:700;font-size:1rem;margin-bottom:8px">Expert Doctors</div>
+          <div style="font-size:.85rem;color:var(--text-2);line-height:1.7">2,400+ verified specialists across 40+ medical specialties available online and in-person.</div>
+        </div></div>
+        <div class="card"><div class="card-body" style="text-align:center">
+          <div style="width:56px;height:56px;border-radius:16px;background:#e8f0fb;color:var(--blue);display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin:0 auto 14px"><i class="fas fa-robot"></i></div>
+          <div style="font-family:var(--font-d);font-weight:700;font-size:1rem;margin-bottom:8px">AI Symptom Checker</div>
+          <div style="font-size:.85rem;color:var(--text-2);line-height:1.7">Get instant, intelligent health guidance based on your symptoms with our AI-powered health bot.</div>
+        </div></div>
+        <div class="card"><div class="card-body" style="text-align:center">
+          <div style="width:56px;height:56px;border-radius:16px;background:#fff0f0;color:var(--danger);display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin:0 auto 14px"><i class="fas fa-ambulance"></i></div>
+          <div style="font-family:var(--font-d);font-weight:700;font-size:1rem;margin-bottom:8px">Emergency Services</div>
+          <div style="font-size:.85rem;color:var(--text-2);line-height:1.7">Instantly book ambulances and emergency medical services with one-tap location sharing.</div>
+        </div></div>
+        <div class="card"><div class="card-body" style="text-align:center">
+          <div style="width:56px;height:56px;border-radius:16px;background:#fff3e0;color:var(--warning);display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin:0 auto 14px"><i class="fas fa-folder-open"></i></div>
+          <div style="font-family:var(--font-d);font-weight:700;font-size:1rem;margin-bottom:8px">Health Records</div>
+          <div style="font-size:.85rem;color:var(--text-2);line-height:1.7">Upload, store and access all medical reports, prescriptions and lab results securely.</div>
+        </div></div>
+        <div class="card"><div class="card-body" style="text-align:center">
+          <div style="width:56px;height:56px;border-radius:16px;background:var(--teal-pale);color:var(--teal);display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin:0 auto 14px"><i class="fas fa-calendar-check"></i></div>
+          <div style="font-family:var(--font-d);font-weight:700;font-size:1rem;margin-bottom:8px">Easy Appointments</div>
+          <div style="font-size:.85rem;color:var(--text-2);line-height:1.7">Book, reschedule and manage appointments with your preferred doctors seamlessly.</div>
+        </div></div>
+        <div class="card"><div class="card-body" style="text-align:center">
+          <div style="width:56px;height:56px;border-radius:16px;background:var(--blue-pale);color:var(--blue);display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin:0 auto 14px"><i class="fas fa-lock"></i></div>
+          <div style="font-family:var(--font-d);font-weight:700;font-size:1rem;margin-bottom:8px">Private & Secure</div>
+          <div style="font-size:.85rem;color:var(--text-2);line-height:1.7">Your health data is stored only on your device with end-to-end encryption.</div>
+        </div></div>
+      </div>
+    </div>
+  </section>
+
+  <section style="background:var(--surface);padding:60px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
+    <div class="container" style="text-align:center">
+      <div class="section-title" style="margin-bottom:12px">Ready to take control of your health?</div>
+      <p style="color:var(--text-2);margin-bottom:28px">Join thousands of patients and doctors on Swasthya today — it's free.</p>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+        <button class="btn btn-primary" onclick="openAuth()"><i class="fas fa-user-plus"></i> Sign Up as Patient</button>
+        <button class="btn btn-outline" onclick="openAuth()"><i class="fas fa-stethoscope"></i> Join as Doctor</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ==================== DOCTORS PAGE ==================== -->
+<div class="page" id="page-doctors">
+  <section class="section">
+    <div class="container">
+      <div style="margin-bottom:32px">
+        <div class="section-label">Our Network</div>
+        <div class="section-title">Find the Right Doctor</div>
+        <p class="section-sub">Search from our network of 2,400+ verified specialists.</p>
+      </div>
+      <div class="doctors-filters">
+        <div class="search-bar">
+          <input class="form-input" type="search" placeholder="🔍 Search by name or specialty..." id="docSearch" oninput="filterDoctors()" style="max-width:280px">
+        </div>
+        <div id="specFilters" style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="filter-chip active" onclick="setSpecFilter('All',this)">All</button>
+          <button class="filter-chip" onclick="setSpecFilter('Cardiologist',this)">Cardiology</button>
+          <button class="filter-chip" onclick="setSpecFilter('Dermatologist',this)">Dermatology</button>
+          <button class="filter-chip" onclick="setSpecFilter('Pediatrician',this)">Pediatrics</button>
+          <button class="filter-chip" onclick="setSpecFilter('Neurologist',this)">Neurology</button>
+          <button class="filter-chip" onclick="setSpecFilter('Orthopedic',this)">Orthopedics</button>
+          <button class="filter-chip" onclick="setSpecFilter('Psychiatrist',this)">Psychiatry</button>
+        </div>
+        <label class="online-toggle">
+          <label class="toggle-switch">
+            <input type="checkbox" id="onlineToggle" onchange="filterDoctors()">
+            <span class="toggle-slider"></span>
+          </label>
+          Online Only
+        </label>
+      </div>
+      <div class="doctors-grid" id="doctorsGrid"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ==================== CHATBOT PAGE ==================== -->
+<div class="page" id="page-chatbot">
+  <div class="container">
+    <div class="chatbot-wrap">
+      <div style="text-align:center;padding:12px 0 0">
+        <div class="section-label">AI-Powered</div>
+        <div class="section-title" style="font-size:1.5rem">Health Assistant</div>
+      </div>
+      <div class="chat-window" style="flex:1">
+        <div class="chat-header">
+          <div class="chat-bot-avatar"><i class="fas fa-robot"></i></div>
+          <div>
+            <div style="font-weight:700;font-size:.95rem">Swasthya Health Bot</div>
+            <div style="font-size:.75rem;color:var(--success);display:flex;align-items:center;gap:4px"><span class="dot dot-online"></span> Online • AI-Powered</div>
+          </div>
+          <div style="margin-left:auto;font-size:.75rem;color:var(--text-3)">⚠️ Not a substitute for medical advice</div>
+        </div>
+        <div class="chat-messages" id="chatMessages"></div>
+        <div class="quick-btns" id="quickBtns">
+          <button class="quick-btn" onclick="sendPreset('Fever & headache')">🤒 Fever & Headache</button>
+          <button class="quick-btn" onclick="sendPreset('Chest pain')">❤️ Chest Pain</button>
+          <button class="quick-btn" onclick="sendPreset('Stomach ache')">🤢 Stomach Ache</button>
+          <button class="quick-btn" onclick="sendPreset('Cough & cold')">🤧 Cough & Cold</button>
+          <button class="quick-btn" onclick="sendPreset('Back pain')">🦴 Back Pain</button>
+          <button class="quick-btn" onclick="sendPreset('Skin rash')">🩹 Skin Rash</button>
+        </div>
+        <div class="chat-input-row">
+          <input class="chat-input" id="chatInput" placeholder="Describe your symptoms..." onkeypress="if(event.key==='Enter')sendChat()">
+          <button class="send-btn" onclick="sendChat()" aria-label="Send message"><i class="fas fa-paper-plane"></i></button>
+        </div>
+      </div>
+      <div class="home-care-panel">
+        <div class="home-care-title"><i class="fas fa-home" style="color:var(--teal)"></i> Quick Home Care Tips</div>
+        <div class="grid-3" style="gap:12px">
+          <div style="background:var(--surface2);border-radius:var(--radius-xs);padding:12px;font-size:.82rem"><strong>💧 Hydration</strong><br><span style="color:var(--text-2)">Drink 8-10 glasses of water daily</span></div>
+          <div style="background:var(--surface2);border-radius:var(--radius-xs);padding:12px;font-size:.82rem"><strong>😴 Sleep</strong><br><span style="color:var(--text-2)">7-8 hours of quality sleep nightly</span></div>
+          <div style="background:var(--surface2);border-radius:var(--radius-xs);padding:12px;font-size:.82rem"><strong>🏃 Exercise</strong><br><span style="color:var(--text-2)">30 min moderate activity daily</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== EMERGENCY PAGE ==================== -->
+<div class="page" id="page-emergency">
+  <section class="section">
+    <div class="container">
+      <div class="emergency-hero">
+        <div class="pulse-ring">🚑</div>
+        <h2>Emergency Medical Services</h2>
+        <p style="margin-top:8px;opacity:.9">Ambulance available 24/7 — Average response time: 8 minutes</p>
+        <div style="margin-top:14px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+          <a href="tel:108" class="btn" style="background:white;color:var(--danger)"><i class="fas fa-phone"></i> Call 108 (Free)</a>
+          <a href="tel:102" class="btn btn-outline" style="border-color:white;color:white"><i class="fas fa-ambulance"></i> Call 102 (Ambulance)</a>
+        </div>
+      </div>
+      <div style="max-width:520px;margin:0 auto">
+        <div class="card">
+          <div class="card-body">
+            <div style="font-family:var(--font-d);font-size:1.1rem;font-weight:700;margin-bottom:18px"><i class="fas fa-ambulance" style="color:var(--danger)"></i> Book Ambulance</div>
+            <div class="form-group">
+              <label class="form-label" for="emergName">Patient Name <span style="color:var(--danger)">*</span></label>
+              <input class="form-input" type="text" id="emergName" placeholder="Full name" required aria-required="true">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="emergPhone">Phone Number <span style="color:var(--danger)">*</span></label>
+              <input class="form-input" type="tel" id="emergPhone" placeholder="+91 98765 43210" required aria-required="true">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Emergency Type</label>
+              <select class="form-select" id="emergType">
+                <option>Cardiac Emergency</option>
+                <option>Accident / Trauma</option>
+                <option>Breathing Difficulty</option>
+                <option>Stroke Symptoms</option>
+                <option>Severe Allergy</option>
+                <option>Other Emergency</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="emergAddr">Location / Address</label>
+              <div style="display:flex;gap:8px">
+                <input class="form-input" type="text" id="emergAddr" placeholder="Enter your address" style="flex:1">
+                <button class="btn btn-ghost btn-sm" onclick="detectLocation()" title="Detect Location"><i class="fas fa-location-arrow"></i></button>
+              </div>
+            </div>
+            <button class="btn btn-danger btn-full" onclick="bookAmbulance()"><i class="fas fa-ambulance"></i> Book Ambulance Now</button>
+            <p style="font-size:.75rem;color:var(--text-3);text-align:center;margin-top:10px">For life-threatening emergencies, always call 108 directly</p>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-top:16px">
+          <div class="card card-sm"><div class="card-body" style="text-align:center;padding:16px">
+            <i class="fas fa-hospital" style="font-size:1.5rem;color:var(--teal);margin-bottom:8px;display:block"></i>
+            <div style="font-weight:700;font-size:.88rem">Nearest Hospital</div>
+            <div style="font-size:.78rem;color:var(--text-2);margin-top:4px">City Hospital, 0.8 km</div>
+          </div></div>
+          <div class="card card-sm"><div class="card-body" style="text-align:center;padding:16px">
+            <i class="fas fa-tint" style="font-size:1.5rem;color:var(--danger);margin-bottom:8px;display:block"></i>
+            <div style="font-weight:700;font-size:.88rem">Blood Bank</div>
+            <div style="font-size:.78rem;color:var(--text-2);margin-top:4px">All groups available</div>
+          </div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ==================== RECORDS PAGE ==================== -->
+<div class="page" id="page-records">
+  <section class="section">
+    <div class="container">
+      <div style="margin-bottom:28px">
+        <div class="section-label">Private & Secure</div>
+        <div class="section-title">Health Records</div>
+        <p class="section-sub">All files are stored only on this device. Never shared without your consent.</p>
+      </div>
+      <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()" role="button" aria-label="Upload health records">
+        <i class="fas fa-cloud-upload-alt" style="font-size:2.5rem;color:var(--teal-mid);margin-bottom:12px;display:block"></i>
+        <div style="font-family:var(--font-d);font-weight:700;font-size:1.1rem;margin-bottom:6px">Upload Health Records</div>
+        <div style="font-size:.88rem;color:var(--text-3)">Drag & drop or click to browse • PDF, JPG, PNG supported</div>
+        <input type="file" id="fileInput" style="display:none" multiple accept=".pdf,.jpg,.jpeg,.png" onchange="handleFileUpload(event)">
+      </div>
+      <div style="background:var(--teal-pale);border-radius:var(--radius-sm);padding:12px 16px;margin-top:12px;display:flex;gap:10px;align-items:center;font-size:.82rem">
+        <i class="fas fa-lock" style="color:var(--teal)"></i>
+        <span><strong>Private notice:</strong> Files are saved locally in your browser. They are never uploaded to any server. Clear browser data to permanently delete.</span>
+      </div>
+      <div id="recordsGrid" class="records-grid"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ==================== ABOUT PAGE ==================== -->
+<div class="page" id="page-about">
+  <section class="section">
+    <div class="container">
+      <div class="about-grid">
+        <div>
+          <div class="section-label">Our Story</div>
+          <div class="section-title">Bridging Healthcare Gaps in India</div>
+          <p style="color:var(--text-2);margin:16px 0;line-height:1.8">Swasthya was born from a simple belief: quality healthcare should be accessible to every Indian, regardless of location or economic status. We connect patients with qualified doctors through technology that works even in rural areas.</p>
+          <p style="color:var(--text-2);line-height:1.8">Our platform supports Hindi and English, works on low-end devices, and prioritizes privacy — because trust is the foundation of healthcare.</p>
+          <div style="margin-top:28px;padding:20px;background:linear-gradient(135deg,var(--teal-pale),var(--blue-pale));border-radius:var(--radius-sm)">
+            <div style="font-size:.88rem;font-style:italic;color:var(--text-2);">"<strong>Swasthya</strong> means health and wellbeing in Sanskrit — we are committed to making that a reality for every Indian."</div>
+          </div>
+        </div>
+        <div class="mission-cards">
+          <div class="mission-card">
+            <div class="mission-icon" style="background:var(--teal-pale);color:var(--teal)">🎯</div>
+            <div class="mission-title">Mission</div>
+            <div class="mission-desc">To democratize healthcare access through technology, making quality medical consultation affordable and available for all.</div>
+          </div>
+          <div class="mission-card">
+            <div class="mission-icon" style="background:var(--blue-pale);color:var(--blue)">👁️</div>
+            <div class="mission-title">Vision</div>
+            <div class="mission-desc">A digitally empowered India where no citizen is denied healthcare due to geography, language, or affordability.</div>
+          </div>
+          <div class="mission-card">
+            <div class="mission-icon" style="background:#fff3e0;color:var(--warning)">💡</div>
+            <div class="mission-title">Purpose</div>
+            <div class="mission-desc">To build a unified healthcare ecosystem connecting patients, doctors, and emergency services seamlessly.</div>
+          </div>
+          <div class="mission-card">
+            <div class="mission-icon" style="background:#e6f9ef;color:var(--success)">⭐</div>
+            <div class="mission-title">Motto</div>
+            <div class="mission-desc">"Aapka Swasthya, Hamari Zimmedari" — Your Health, Our Responsibility.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section style="background:var(--surface);border-top:1px solid var(--border);padding:60px 0">
+    <div class="container">
+      <div style="text-align:center;margin-bottom:36px"><div class="section-title">Our Team's Commitment</div></div>
+      <div class="grid-4">
+        <div style="text-align:center"><div style="font-family:var(--font-d);font-size:2.2rem;font-weight:800;color:var(--teal)">2,400+</div><div style="color:var(--text-2);font-size:.88rem;margin-top:4px">Verified Doctors</div></div>
+        <div style="text-align:center"><div style="font-family:var(--font-d);font-size:2.2rem;font-weight:800;color:var(--blue)">98,000+</div><div style="color:var(--text-2);font-size:.88rem;margin-top:4px">Patients Served</div></div>
+        <div style="text-align:center"><div style="font-family:var(--font-d);font-size:2.2rem;font-weight:800;color:var(--success)">4.9/5</div><div style="color:var(--text-2);font-size:.88rem;margin-top:4px">Avg. Rating</div></div>
+        <div style="text-align:center"><div style="font-family:var(--font-d);font-size:2.2rem;font-weight:800;color:var(--accent)">28</div><div style="color:var(--text-2);font-size:.88rem;margin-top:4px">States Covered</div></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ==================== FACILITIES PAGE ==================== -->
+<div class="page" id="page-facilities">
+  <section class="section">
+    <div class="container">
+      <div style="margin-bottom:36px">
+        <div class="section-label">Platform Features</div>
+        <div class="section-title">Upcoming & Current Facilities</div>
+        <p class="section-sub">We're constantly building new features to improve your healthcare experience.</p>
+      </div>
+      <div class="grid-3" style="margin-bottom:40px">
+        <div class="facility-card teal">
+          <div class="facility-badge"><span class="badge badge-success"><i class="fas fa-check"></i> Live</span></div>
+          <div class="facility-icon">🤖</div>
+          <div class="facility-title">AI Health Chatbot</div>
+          <p style="font-size:.85rem;color:var(--text-2);line-height:1.6">Symptom analysis and home care guidance powered by AI.</p>
+        </div>
+        <div class="facility-card blue">
+          <div class="facility-badge"><span class="badge badge-success"><i class="fas fa-check"></i> Live</span></div>
+          <div class="facility-icon">📁</div>
+          <div class="facility-title">Health Records Vault</div>
+          <p style="font-size:.85rem;color:var(--text-2);line-height:1.6">Private, local storage for all your medical documents.</p>
+        </div>
+        <div class="facility-card accent">
+          <div class="facility-badge"><span class="badge badge-success"><i class="fas fa-check"></i> Live</span></div>
+          <div class="facility-icon">🚑</div>
+          <div class="facility-title">Emergency Booking</div>
+          <p style="font-size:.85rem;color:var(--text-2);line-height:1.6">One-tap ambulance booking with auto-location detection.</p>
+        </div>
+        <div class="facility-card teal">
+          <div class="facility-badge"><span class="badge badge-warning">Coming Soon</span></div>
+          <div class="facility-icon">📹</div>
+          <div class="facility-title">Video Consultation</div>
+          <p style="font-size:.85rem;color:var(--text-2);line-height:1.6">HD video calls with your doctor from anywhere in India.</p>
+        </div>
+        <div class="facility-card blue">
+          <div class="facility-badge"><span class="badge badge-warning">Coming Soon</span></div>
+          <div class="facility-icon">📝</div>
+          <div class="facility-title">e-Prescription</div>
+          <p style="font-size:.85rem;color:var(--text-2);line-height:1.6">Digitally signed prescriptions sent to your pharmacy.</p>
+        </div>
+        <div class="facility-card accent">
+          <div class="facility-badge"><span class="badge badge-warning">Coming Soon</span></div>
+          <div class="facility-icon">🔬</div>
+          <div class="facility-title">AI Diagnostics</div>
+          <p style="font-size:.85rem;color:var(--text-2);line-height:1.6">Upload lab reports for AI-powered analysis and insights.</p>
+        </div>
+      </div>
+
+      <div style="max-width:600px" class="feedback-form">
+        <div class="section-title" style="font-size:1.4rem;margin-bottom:20px">Share Your Feedback</div>
+        <div class="card"><div class="card-body">
+          <div class="form-group">
+            <label class="form-label">How would you rate Swasthya?</label>
+            <div class="star-rating" id="starRating">
+              <span class="star" onclick="rateStar(1)" data-val="1">★</span>
+              <span class="star" onclick="rateStar(2)" data-val="2">★</span>
+              <span class="star" onclick="rateStar(3)" data-val="3">★</span>
+              <span class="star" onclick="rateStar(4)" data-val="4">★</span>
+              <span class="star" onclick="rateStar(5)" data-val="5">★</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="fbName">Your Name</label>
+            <input class="form-input" type="text" id="fbName" placeholder="Optional">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="fbMsg">Suggestion or Feedback</label>
+            <textarea class="form-textarea" id="fbMsg" placeholder="Tell us what you think or what feature you'd like to see..."></textarea>
+          </div>
+          <button class="btn btn-primary btn-full" onclick="submitFeedback()"><i class="fas fa-paper-plane"></i> Submit Feedback</button>
+        </div></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ==================== CONTACT PAGE ==================== -->
+<div class="page" id="page-contact">
+  <section class="section">
+    <div class="container">
+      <div style="margin-bottom:36px">
+        <div class="section-label">Get In Touch</div>
+        <div class="section-title">We're Here to Help</div>
+        <p class="section-sub">Have questions or need support? Reach us through any of the channels below.</p>
+      </div>
+      <div class="contact-grid">
+        <div>
+          <div class="contact-info-item">
+            <div class="contact-icon"><i class="fas fa-phone"></i></div>
+            <div><div style="font-weight:700;margin-bottom:2px">Phone</div><div style="color:var(--text-2);font-size:.9rem">+91 1800-XXX-XXXX (Toll Free)<br>Mon-Sat, 8AM–8PM</div></div>
+          </div>
+          <div class="contact-info-item">
+            <div class="contact-icon"><i class="fas fa-envelope"></i></div>
+            <div><div style="font-weight:700;margin-bottom:2px">Email</div><div style="color:var(--text-2);font-size:.9rem">support@swasthya.health<br>Response within 24 hours</div></div>
+          </div>
+          <div class="contact-info-item">
+            <div class="contact-icon"><i class="fas fa-map-marker-alt"></i></div>
+            <div><div style="font-weight:700;margin-bottom:2px">Address</div><div style="color:var(--text-2);font-size:.9rem">Swasthya Digital Health Pvt. Ltd.<br>Bengaluru, Karnataka — 560001</div></div>
+          </div>
+          <div>
+            <div style="font-weight:700;margin-bottom:10px">Follow Us</div>
+            <div class="social-links">
+              <div class="social-btn" title="Twitter"><i class="fab fa-twitter"></i></div>
+              <div class="social-btn" title="LinkedIn"><i class="fab fa-linkedin-in"></i></div>
+              <div class="social-btn" title="Instagram"><i class="fab fa-instagram"></i></div>
+              <div class="social-btn" title="Facebook"><i class="fab fa-facebook-f"></i></div>
+              <div class="social-btn" title="YouTube"><i class="fab fa-youtube"></i></div>
+            </div>
+          </div>
+        </div>
+        <div class="card"><div class="card-body">
+          <div style="font-family:var(--font-d);font-weight:700;font-size:1.1rem;margin-bottom:20px">Send us a Message</div>
+          <div class="form-group">
+            <label class="form-label" for="ctName">Full Name</label>
+            <input class="form-input" type="text" id="ctName" placeholder="Your name">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="ctEmail">Email Address</label>
+            <input class="form-input" type="email" id="ctEmail" placeholder="your@email.com">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="ctSubject">Subject</label>
+            <select class="form-select" id="ctSubject">
+              <option>General Enquiry</option>
+              <option>Technical Support</option>
+              <option>Doctor Registration</option>
+              <option>Partnership</option>
+              <option>Feedback</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="ctMsg">Message</label>
+            <textarea class="form-textarea" id="ctMsg" placeholder="Your message..."></textarea>
+          </div>
+          <button class="btn btn-primary btn-full" onclick="submitContact()"><i class="fas fa-paper-plane"></i> Send Message</button>
+        </div></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ==================== PATIENT DASHBOARD ==================== -->
+<div class="page" id="page-patient-dash">
+  <div class="dashboard-layout">
+    <aside class="dash-sidebar" role="complementary" aria-label="Patient navigation">
+      <div class="dash-sidebar-header">
+        <div class="dash-user-avatar" id="patientAvatar">?</div>
+        <div class="dash-user-name" id="patientName">Guest Patient</div>
+        <div class="dash-user-role"><i class="fas fa-circle" style="color:var(--success);font-size:.6rem"></i> Patient</div>
+      </div>
+      <nav>
+        <div class="dash-nav-item active" onclick="switchDashPanel('patient','overview')" id="pnav-overview"><i class="fas fa-home"></i> Overview</div>
+        <div class="dash-nav-item" onclick="switchDashPanel('patient','profile')" id="pnav-profile"><i class="fas fa-user"></i> My Profile</div>
+        <div class="dash-nav-item" onclick="switchDashPanel('patient','appointments')" id="pnav-appointments"><i class="fas fa-calendar-check"></i> Appointments</div>
+        <div class="dash-nav-item" onclick="switchDashPanel('patient','records')" id="pnav-records"><i class="fas fa-folder"></i> Health Records</div>
+        <div class="dash-nav-item" onclick="switchDashPanel('patient','doctors')" id="pnav-doctors"><i class="fas fa-heart"></i> Saved Doctors</div>
+        <div class="dash-nav-item" onclick="switchDashPanel('patient','chats')" id="pnav-chats"><i class="fas fa-comment-medical"></i> Chat History</div>
+        <div class="dash-nav-item" onclick="switchDashPanel('patient','notifications')" id="pnav-notifications"><i class="fas fa-bell"></i> Notifications</div>
+        <div style="border-top:1px solid var(--border);margin:12px 0"></div>
+        <div class="dash-nav-item" onclick="logout()" style="color:var(--danger)"><i class="fas fa-sign-out-alt"></i> Logout</div>
+      </nav>
+    </aside>
+    <div class="dash-main">
+      <!-- Overview Panel -->
+      <div class="dash-panel active" id="pp-overview">
+        <div class="welcome-banner">
+          <div class="welcome-title">Welcome back, <span id="wb-patient-name">Patient</span>! 👋</div>
+          <div class="welcome-sub">Here's a summary of your health activity today.</div>
+        </div>
+        <div class="stats-row">
+          <div class="stat-card"><span class="stat-icon"><i class="fas fa-calendar-check"></i></span><div class="stat-val" style="color:var(--teal)">3</div><div class="stat-lbl">Upcoming Appointments</div></div>
+          <div class="stat-card"><span class="stat-icon"><i class="fas fa-folder"></i></span><div class="stat-val" id="recordCountStat" style="color:var(--blue)">0</div><div class="stat-lbl">Health Records</div></div>
+          <div class="stat-card"><span class="stat-icon"><i class="fas fa-heart"></i></span><div class="stat-val" style="color:var(--danger)">2</div><div class="stat-lbl">Saved Doctors</div></div>
+          <div class="stat-card"><span class="stat-icon"><i class="fas fa-comment"></i></span><div class="stat-val" style="color:var(--success)">5</div><div class="stat-lbl">Chat Sessions</div></div>
+        </div>
+        <div style="font-family:var(--font-d);font-size:1.1rem;font-weight:700;margin-bottom:16px">Upcoming Appointments</div>
+        <div id="patientApptList">
+          <div class="appt-item">
+            <div class="appt-avatar" style="background:var(--teal)">PS</div>
+            <div class="appt-info"><div class="appt-name">Dr. Priya Sharma</div><div class="appt-meta">Cardiologist • Feb 22, 2026 • 10:30 AM</div></div>
+            <div class="appt-actions"><span class="badge badge-teal">Confirmed</span></div>
+          </div>
+          <div class="appt-item">
+            <div class="appt-avatar" style="background:var(--blue)">RK</div>
+            <div class="appt-info"><div class="appt-name">Dr. Rahul Kumar</div><div class="appt-meta">Dermatologist • Feb 25, 2026 • 3:00 PM</div></div>
+            <div class="appt-actions"><span class="badge badge-warning">Pending</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Profile Panel -->
+      <div class="dash-panel" id="pp-profile">
+        <div class="dash-page-title"><i class="fas fa-user" style="color:var(--teal)"></i> My Profile</div>
+        <div class="card"><div class="card-body">
+          <div style="display:flex;align-items:center;gap:16px;margin-bottom:24px;padding-bottom:20px;border-bottom:1px solid var(--border)">
+            <div class="dash-user-avatar" style="width:68px;height:68px;font-size:1.4rem" id="profileAvatar">?</div>
+            <div>
+              <div style="font-weight:700;font-size:1.1rem" id="profileNameDisplay">Your Name</div>
+              <div style="font-size:.82rem;color:var(--teal-mid)">Patient</div>
+            </div>
+          </div>
+          <div class="profile-form-grid">
+            <div class="form-group"><label class="form-label">Full Name</label><input class="form-input" type="text" id="pf-name" placeholder="Your full name"></div>
+            <div class="form-group"><label class="form-label">Age</label><input class="form-input" type="number" id="pf-age" placeholder="Age"></div>
+            <div class="form-group"><label class="form-label">Blood Group</label><select class="form-select" id="pf-blood"><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>O+</option><option>O-</option><option>AB+</option><option>AB-</option></select></div>
+            <div class="form-group"><label class="form-label">Gender</label><select class="form-select" id="pf-gender"><option>Male</option><option>Female</option><option>Other</option></select></div>
+            <div class="form-group"><label class="form-label">City</label><input class="form-input" type="text" id="pf-city" placeholder="Your city"></div>
+            <div class="form-group"><label class="form-label">Emergency Contact</label><input class="form-input" type="text" id="pf-emergency" placeholder="Emergency phone number"></div>
+          </div>
+          <div class="form-group"><label class="form-label">Medical Conditions / Allergies</label><textarea class="form-textarea" id="pf-conditions" placeholder="e.g. Diabetes, Hypertension, Penicillin allergy..."></textarea></div>
+          <button class="btn btn-primary" onclick="savePatientProfile()"><i class="fas fa-save"></i> Save Profile</button>
+        </div></div>
+      </div>
+
+      <!-- Appointments Panel -->
+      <div class="dash-panel" id="pp-appointments">
+        <div class="dash-page-title"><i class="fas fa-calendar-check" style="color:var(--teal)"></i> Appointments</div>
+        <div style="display:flex;gap:10px;margin-bottom:20px">
+          <button class="filter-chip active" onclick="this.parentElement.querySelectorAll('.filter-chip').forEach(c=>c.classList.remove('active'));this.classList.add('active')">Upcoming</button>
+          <button class="filter-chip" onclick="this.parentElement.querySelectorAll('.filter-chip').forEach(c=>c.classList.remove('active'));this.classList.add('active')">Past</button>
+          <button class="btn btn-primary btn-sm" style="margin-left:auto" onclick="openBookAppt()"><i class="fas fa-plus"></i> Book New</button>
+        </div>
+        <div id="apptListFull">
+          <div class="appt-item">
+            <div class="appt-avatar" style="background:var(--teal)">PS</div>
+            <div class="appt-info"><div class="appt-name">Dr. Priya Sharma — Cardiologist</div><div class="appt-meta">Feb 22, 2026 • 10:30 AM • Apollo Hospital</div></div>
+            <div class="appt-actions">
+              <span class="badge badge-teal">Confirmed</span>
+              <button class="btn btn-ghost btn-sm" onclick="showToast('Appointment cancelled','warn')">Cancel</button>
+            </div>
+          </div>
+          <div class="appt-item">
+            <div class="appt-avatar" style="background:var(--blue)">RK</div>
+            <div class="appt-info"><div class="appt-name">Dr. Rahul Kumar — Dermatologist</div><div class="appt-meta">Feb 25, 2026 • 3:00 PM • Max Healthcare</div></div>
+            <div class="appt-actions">
+              <span class="badge badge-warning">Pending</span>
+              <button class="btn btn-ghost btn-sm" onclick="showToast('Rescheduling request sent')">Reschedule</button>
+            </div>
+          </div>
+          <div class="appt-item" style="opacity:.6">
+            <div class="appt-avatar" style="background:var(--text-3)">MA</div>
+            <div class="appt-info"><div class="appt-name">Dr. Meera Agarwal — Pediatrician</div><div class="appt-meta">Jan 15, 2026 • 11:00 AM • Fortis</div></div>
+            <span class="badge badge-success">Completed</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Notifications Panel -->
+      <div class="dash-panel" id="pp-notifications">
+        <div class="dash-page-title"><i class="fas fa-bell" style="color:var(--teal)"></i> Notifications</div>
+        <div class="card" style="overflow:hidden">
+          <div class="notif-item unread">
+            <div class="notif-icon" style="background:var(--teal-pale);color:var(--teal)"><i class="fas fa-calendar-check"></i></div>
+            <div class="notif-text">Your appointment with Dr. Priya Sharma is confirmed for Feb 22 at 10:30 AM. <div class="notif-time">2 hours ago</div></div>
+          </div>
+          <div class="notif-item unread">
+            <div class="notif-icon" style="background:#fde8e8;color:var(--danger)"><i class="fas fa-exclamation"></i></div>
+            <div class="notif-text">Reminder: Take your blood pressure medication tonight. <div class="notif-time">5 hours ago</div></div>
+          </div>
+          <div class="notif-item unread">
+            <div class="notif-icon" style="background:var(--blue-pale);color:var(--blue)"><i class="fas fa-robot"></i></div>
+            <div class="notif-text">Your AI Health Bot chat history has been saved. <div class="notif-time">Yesterday</div></div>
+          </div>
+          <div class="notif-item">
+            <div class="notif-icon" style="background:#e6f9ef;color:var(--success)"><i class="fas fa-check-circle"></i></div>
+            <div class="notif-text">Lab report uploaded successfully to Health Records. <div class="notif-time">2 days ago</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Saved Doctors -->
+      <div class="dash-panel" id="pp-doctors">
+        <div class="dash-page-title"><i class="fas fa-heart" style="color:var(--danger)"></i> Saved Doctors</div>
+        <div class="doctors-grid" id="savedDoctorsGrid">
+          <div style="color:var(--text-3);text-align:center;padding:40px;grid-column:1/-1">Save doctors from the Doctors directory to see them here.</div>
+        </div>
+      </div>
+
+      <!-- Chat History -->
+      <div class="dash-panel" id="pp-chats">
+        <div class="dash-page-title"><i class="fas fa-comment-medical" style="color:var(--teal)"></i> Chat History</div>
+        <div id="chatHistoryList">
+          <div class="appt-item"><div class="appt-avatar" style="background:linear-gradient(135deg,var(--teal),var(--blue))"><i class="fas fa-robot" style="font-size:.8rem"></i></div><div class="appt-info"><div class="appt-name">AI Health Bot</div><div class="appt-meta">Symptoms: Fever and headache — 2 days ago</div></div><button class="btn btn-ghost btn-sm" onclick="showPage('chatbot')">View</button></div>
+          <div class="appt-item"><div class="appt-avatar" style="background:linear-gradient(135deg,var(--teal),var(--blue))"><i class="fas fa-robot" style="font-size:.8rem"></i></div><div class="appt-info"><div class="appt-name">AI Health Bot</div><div class="appt-meta">Symptoms: Back pain — 1 week ago</div></div><button class="btn btn-ghost btn-sm" onclick="showPage('chatbot')">View</button></div>
+        </div>
+      </div>
+
+      <!-- Records Panel in Dashboard -->
+      <div class="dash-panel" id="pp-records">
+        <div class="dash-page-title"><i class="fas fa-folder" style="color:var(--teal)"></i> My Health Records</div>
+        <button class="btn btn-primary btn-sm" style="margin-bottom:16px" onclick="showPage('records')"><i class="fas fa-plus"></i> Upload New Record</button>
+        <div id="dashRecordsGrid" class="records-grid"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== DOCTOR DASHBOARD ==================== -->
+<div class="page" id="page-doctor-dash">
+  <div class="dashboard-layout">
+    <aside class="dash-sidebar" role="complementary" aria-label="Doctor navigation">
+      <div class="dash-sidebar-header">
+        <div class="dash-user-avatar" id="doctorAvatar" style="background:linear-gradient(135deg,var(--blue),var(--teal))">?</div>
+        <div class="dash-user-name" id="doctorName">Guest Doctor</div>
+        <div class="dash-user-role"><i class="fas fa-stethoscope" style="color:var(--teal-mid)"></i> Doctor</div>
+      </div>
+      <nav>
+        <div class="dash-nav-item active" onclick="switchDashPanel('doctor','overview')" id="dnav-overview"><i class="fas fa-home"></i> Overview</div>
+        <div class="dash-nav-item" onclick="switchDashPanel('doctor','profile')" id="dnav-profile"><i class="fas fa-user-md"></i> My Profile</div>
+        <div class="dash-nav-item" onclick="switchDashPanel('doctor','queue')" id="dnav-queue"><i class="fas fa-users"></i> Patient Queue</div>
+        <div class="dash-nav-item" onclick="switchDashPanel('doctor','appointments')" id="dnav-appointments"><i class="fas fa-calendar-alt"></i> Appointments</div>
+        <div class="dash-nav-item" onclick="switchDashPanel('doctor','notifications')" id="dnav-notifications"><i class="fas fa-bell"></i> Notifications</div>
+        <div class="dash-nav-item" onclick="switchDashPanel('doctor','logs')" id="dnav-logs"><i class="fas fa-clipboard-list"></i> Consultation Logs</div>
+        <div style="border-top:1px solid var(--border);margin:12px 0"></div>
+        <div class="dash-nav-item" onclick="logout()" style="color:var(--danger)"><i class="fas fa-sign-out-alt"></i> Logout</div>
+      </nav>
+    </aside>
+    <div class="dash-main">
+      <!-- Doctor Overview -->
+      <div class="dash-panel active" id="dp-overview">
+        <div class="welcome-banner" style="background:linear-gradient(135deg,var(--blue) 0%,var(--teal) 100%)">
+          <div class="welcome-title">Good Morning, <span id="wb-doctor-name">Doctor</span>! 🩺</div>
+          <div class="welcome-sub">You have 4 patients scheduled for today.</div>
+        </div>
+        <div class="status-toggle">
+          <div class="status-circle" id="statusCircle"></div>
+          <span style="font-weight:600;font-size:.9rem">Status:</span>
+          <select class="form-select" id="doctorStatusSelect" onchange="updateDoctorStatus()" style="width:auto;padding:6px 12px;font-size:.85rem">
+            <option value="online">Online — Available</option>
+            <option value="busy">Busy — In Consultation</option>
+            <option value="offline">Offline</option>
+          </select>
+        </div>
+        <div class="stats-row">
+          <div class="stat-card"><span class="stat-icon"><i class="fas fa-calendar-day"></i></span><div class="stat-val" style="color:var(--teal)">4</div><div class="stat-lbl">Today's Appointments</div></div>
+          <div class="stat-card"><span class="stat-icon"><i class="fas fa-users"></i></span><div class="stat-val" style="color:var(--blue)">128</div><div class="stat-lbl">Total Patients</div></div>
+          <div class="stat-card"><span class="stat-icon"><i class="fas fa-star"></i></span><div class="stat-val" style="color:var(--warning)">4.9</div><div class="stat-lbl">Avg. Rating</div></div>
+          <div class="stat-card"><span class="stat-icon"><i class="fas fa-clipboard-check"></i></span><div class="stat-val" style="color:var(--success)">342</div><div class="stat-lbl">Consultations Done</div></div>
+        </div>
+        <div style="font-family:var(--font-d);font-size:1.1rem;font-weight:700;margin-bottom:16px">Today's Patient Queue</div>
+        <div id="doctorQueue">
+          <div class="patient-queue-item"><div class="queue-num">1</div><div class="appt-avatar" style="width:36px;height:36px;font-size:.75rem;background:var(--teal)">AK</div><div class="appt-info"><div class="appt-name">Anil Kumar</div><div class="appt-meta">Chest pain • 10:00 AM • Waiting</div></div><div><button class="btn btn-primary btn-sm" onclick="showToast('Starting consultation with Anil Kumar')">Start</button></div></div>
+          <div class="patient-queue-item"><div class="queue-num">2</div><div class="appt-avatar" style="width:36px;height:36px;font-size:.75rem;background:var(--blue)">SV</div><div class="appt-info"><div class="appt-name">Sunita Verma</div><div class="appt-meta">Follow-up checkup • 10:30 AM</div></div><div><button class="btn btn-ghost btn-sm">View</button></div></div>
+          <div class="patient-queue-item"><div class="queue-num">3</div><div class="appt-avatar" style="width:36px;height:36px;font-size:.75rem;background:var(--success)">PM</div><div class="appt-info"><div class="appt-name">Pooja Mehta</div><div class="appt-meta">Skin consultation • 11:00 AM</div></div><div><button class="btn btn-ghost btn-sm">View</button></div></div>
+        </div>
+      </div>
+
+      <!-- Doctor Profile -->
+      <div class="dash-panel" id="dp-profile">
+        <div class="dash-page-title"><i class="fas fa-user-md" style="color:var(--teal)"></i> My Profile</div>
+        <div class="card"><div class="card-body">
+          <div class="profile-form-grid">
+            <div class="form-group"><label class="form-label">Full Name</label><input class="form-input" type="text" id="df-name" placeholder="Dr. Your Name"></div>
+            <div class="form-group"><label class="form-label">Specialty</label><select class="form-select" id="df-spec"><option>Cardiologist</option><option>Dermatologist</option><option>Pediatrician</option><option>Neurologist</option><option>Orthopedic</option><option>General Physician</option><option>Psychiatrist</option></select></div>
+            <div class="form-group"><label class="form-label">Experience (Years)</label><input class="form-input" type="number" id="df-exp" placeholder="10"></div>
+            <div class="form-group"><label class="form-label">Hospital / Clinic</label><input class="form-input" type="text" id="df-hospital" placeholder="Hospital name"></div>
+            <div class="form-group"><label class="form-label">Qualification</label><input class="form-input" type="text" id="df-qual" placeholder="MBBS, MD..."></div>
+            <div class="form-group"><label class="form-label">Consultation Fee (₹)</label><input class="form-input" type="number" id="df-fee" placeholder="500"></div>
+            <div class="form-group"><label class="form-label">City</label><input class="form-input" type="text" id="df-city" placeholder="City"></div>
+            <div class="form-group"><label class="form-label">Languages</label><input class="form-input" type="text" id="df-lang" placeholder="Hindi, English"></div>
+          </div>
+          <div class="form-group"><label class="form-label">About / Bio</label><textarea class="form-textarea" id="df-bio" placeholder="Tell patients about yourself..."></textarea></div>
+          <button class="btn btn-primary" onclick="saveDoctorProfile()"><i class="fas fa-save"></i> Save Profile</button>
+        </div></div>
+      </div>
+
+      <!-- Patient Queue -->
+      <div class="dash-panel" id="dp-queue">
+        <div class="dash-page-title"><i class="fas fa-users" style="color:var(--teal)"></i> Patient Queue</div>
+        <div style="display:flex;gap:10px;margin-bottom:16px;align-items:center">
+          <span style="font-size:.88rem;color:var(--text-2)">5 patients in queue</span>
+          <button class="btn btn-primary btn-sm" style="margin-left:auto" onclick="showToast('Queue refreshed')"><i class="fas fa-sync"></i> Refresh</button>
+        </div>
+        <div>
+          <div class="patient-queue-item"><div class="queue-num">1</div><div class="appt-avatar" style="width:40px;height:40px;background:var(--teal)">AK</div><div class="appt-info"><div class="appt-name">Anil Kumar, 42</div><div class="appt-meta">Chest pain, shortness of breath • Priority: High</div></div><div style="display:flex;gap:6px"><button class="btn btn-primary btn-sm" onclick="showToast('Starting consultation')">Start</button><button class="btn btn-ghost btn-sm" onclick="showToast('Patient records opened')">Records</button></div></div>
+          <div class="patient-queue-item"><div class="queue-num">2</div><div class="appt-avatar" style="width:40px;height:40px;background:var(--blue)">SV</div><div class="appt-info"><div class="appt-name">Sunita Verma, 35</div><div class="appt-meta">Follow-up • Hypertension • Priority: Normal</div></div><div style="display:flex;gap:6px"><button class="btn btn-ghost btn-sm" onclick="showToast('Patient moved up in queue')">↑ Priority</button></div></div>
+          <div class="patient-queue-item"><div class="queue-num">3</div><div class="appt-avatar" style="width:40px;height:40px;background:var(--success)">PM</div><div class="appt-info"><div class="appt-name">Pooja Mehta, 28</div><div class="appt-meta">Skin rash • First visit • Priority: Normal</div></div><div><button class="btn btn-ghost btn-sm" onclick="showToast('Slot reassigned')">Reassign</button></div></div>
+        </div>
+      </div>
+
+      <!-- Doctor Appointments -->
+      <div class="dash-panel" id="dp-appointments">
+        <div class="dash-page-title"><i class="fas fa-calendar-alt" style="color:var(--teal)"></i> Appointments</div>
+        <div class="appt-item"><div class="appt-avatar" style="background:var(--teal)">AK</div><div class="appt-info"><div class="appt-name">Anil Kumar</div><div class="appt-meta">Today • 10:00 AM • Cardiac Consultation</div></div><span class="badge badge-teal">Confirmed</span></div>
+        <div class="appt-item"><div class="appt-avatar" style="background:var(--blue)">SV</div><div class="appt-info"><div class="appt-name">Sunita Verma</div><div class="appt-meta">Today • 10:30 AM • Follow-Up</div></div><span class="badge badge-teal">Confirmed</span></div>
+        <div class="appt-item"><div class="appt-avatar" style="background:var(--success)">PM</div><div class="appt-info"><div class="appt-name">Pooja Mehta</div><div class="appt-meta">Today • 11:00 AM • New Consultation</div></div><span class="badge badge-warning">Pending</span></div>
+        <div class="appt-item"><div class="appt-avatar" style="background:var(--warning)">RG</div><div class="appt-info"><div class="appt-name">Rajesh Gupta</div><div class="appt-meta">Feb 23 • 2:00 PM • Cardiology Check</div></div><span class="badge badge-blue">Scheduled</span></div>
+      </div>
+
+      <!-- Doctor Notifications -->
+      <div class="dash-panel" id="dp-notifications">
+        <div class="dash-page-title"><i class="fas fa-bell" style="color:var(--teal)"></i> Notifications</div>
+        <div class="card" style="overflow:hidden">
+          <div class="notif-item unread"><div class="notif-icon" style="background:var(--teal-pale);color:var(--teal)"><i class="fas fa-calendar-plus"></i></div><div class="notif-text">New appointment request from Anil Kumar for today 10AM. <div class="notif-time">30 minutes ago</div></div></div>
+          <div class="notif-item unread"><div class="notif-icon" style="background:#fff3e0;color:var(--warning)"><i class="fas fa-star"></i></div><div class="notif-text">You received a 5-star rating from a recent patient. <div class="notif-time">2 hours ago</div></div></div>
+          <div class="notif-item"><div class="notif-icon" style="background:var(--blue-pale);color:var(--blue)"><i class="fas fa-info-circle"></i></div><div class="notif-text">Platform update: Video consultation feature launching next month. <div class="notif-time">1 day ago</div></div></div>
+        </div>
+      </div>
+
+      <!-- Consultation Logs -->
+      <div class="dash-panel" id="dp-logs">
+        <div class="dash-page-title"><i class="fas fa-clipboard-list" style="color:var(--teal)"></i> Consultation Logs</div>
+        <div class="appt-item" style="opacity:.8"><div class="appt-avatar" style="background:var(--success)">MN</div><div class="appt-info"><div class="appt-name">Mohan Nair</div><div class="appt-meta">Hypertension management • Feb 17, 2026 • Duration: 18 min</div></div><span class="badge badge-success">Completed</span></div>
+        <div class="appt-item" style="opacity:.8"><div class="appt-avatar" style="background:var(--teal)">LA</div><div class="appt-info"><div class="appt-name">Lakshmi Agarwal</div><div class="appt-meta">Diabetes follow-up • Feb 16, 2026 • Duration: 22 min</div></div><span class="badge badge-success">Completed</span></div>
+        <div class="appt-item" style="opacity:.8"><div class="appt-avatar" style="background:var(--blue)">VK</div><div class="appt-info"><div class="appt-name">Vinod Khanna</div><div class="appt-meta">Cardiac checkup • Feb 15, 2026 • Duration: 30 min</div></div><span class="badge badge-success">Completed</span></div>
+        <div class="appt-item" style="opacity:.8"><div class="appt-avatar" style="background:var(--warning)">SS</div><div class="appt-info"><div class="appt-name">Sita Singh</div><div class="appt-meta">Chest pain evaluation • Feb 14, 2026 • Duration: 25 min</div></div><span class="badge badge-success">Completed</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="page-notifications">
+  <section class="section">
+    <div class="container" style="max-width:640px">
+      <div class="section-title" style="margin-bottom:20px">Notifications</div>
+      <div class="card" style="overflow:hidden">
+        <div class="notif-item unread"><div class="notif-icon" style="background:var(--teal-pale);color:var(--teal)"><i class="fas fa-calendar-check"></i></div><div class="notif-text">Appointment with Dr. Priya Sharma confirmed for Feb 22 at 10:30 AM. <div class="notif-time">2 hours ago</div></div></div>
+        <div class="notif-item unread"><div class="notif-icon" style="background:#fde8e8;color:var(--danger)"><i class="fas fa-bell"></i></div><div class="notif-text">Reminder: Take prescribed medication tonight. <div class="notif-time">5 hours ago</div></div></div>
+        <div class="notif-item unread"><div class="notif-icon" style="background:var(--blue-pale);color:var(--blue)"><i class="fas fa-robot"></i></div><div class="notif-text">New health tip: Drink 2 glasses of water before breakfast. <div class="notif-time">Yesterday</div></div></div>
+        <div class="notif-item"><div class="notif-icon" style="background:#e6f9ef;color:var(--success)"><i class="fas fa-check"></i></div><div class="notif-text">Health record uploaded successfully. <div class="notif-time">2 days ago</div></div></div>
+      </div>
+      <button class="btn btn-ghost btn-sm" style="margin-top:12px" onclick="showToast('All notifications marked as read')"><i class="fas fa-check-double"></i> Mark all as read</button>
+    </div>
+  </section>
+</div>
+
+</main><!-- end main-content -->
+<script src="script.js"></script>
+
+</body>
+</html>
